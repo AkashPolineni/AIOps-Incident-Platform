@@ -16,7 +16,15 @@ def get_pod_statuses(namespace: str, service: str) -> list[str]:
             raise RuntimeError(f"No reachable Kubernetes cluster configured: {e}") from e
 
     v1 = client.CoreV1Api()
-    pods = v1.list_namespaced_pod(namespace=namespace)
+    try:
+        pods = v1.list_namespaced_pod(namespace=namespace)
+    except Exception as e:
+        # Config loaded fine, but the actual API call failed — e.g. the
+        # cluster's API server isn't reachable from this container. This
+        # was the actual bug: this call used to be unprotected, so a
+        # connection failure here crashed the whole graph instead of
+        # degrading gracefully like every other investigator.
+        raise RuntimeError(f"Kubernetes API unreachable: {e}") from e
 
     matches = []
     for pod in pods.items:
