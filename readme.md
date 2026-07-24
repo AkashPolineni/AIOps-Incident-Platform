@@ -1,4 +1,4 @@
-# # A Multi-Agent AIOps Platform for Automated Incident Investigation
+# A Multi-Agent AIOps Platform for Automated Incident Investigation
 
 Multi-agent incident investigation. An engineer describes what's wrong in plain language; a FastAPI endpoint queues the investigation to a background worker; a LangGraph orchestrator dispatches four specialized agents in parallel against real logs (Loki), real metrics (Prometheus), real deployment history (git), and real infrastructure state (Kubernetes); the result is persisted to PostgreSQL and shown in a Next.js dashboard.
 
