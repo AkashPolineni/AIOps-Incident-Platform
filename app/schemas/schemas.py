@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class IncidentCreateRequest(BaseModel):
-    engineer_report: str
+    engineer_report: str = Field(min_length=1, max_length=5000)
 
 
 class FindingOut(BaseModel):
