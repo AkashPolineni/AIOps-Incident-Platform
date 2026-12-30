@@ -91,9 +91,18 @@ def test_api_reports_an_unreachable_queue(client, sessions):
         assert db.query(Incident).one().status == "failed"
 
 
-@pytest.mark.parametrize("report", ["", "x" * 5001])
+@pytest.mark.parametrize("report", ["", "  \n", "\x00", "x" * 5001])
 def test_api_rejects_empty_or_huge_reports(client, report):
     assert client.post("/api/v1/incidents", json={"engineer_report": report}).status_code == 422
+
+
+def test_api_drops_characters_postgres_cannot_store(client):
+    # Sent as raw JSON escapes, because a lone surrogate can't be encoded any other way.
+    body = r'{"engineer_report": "pasted\u0000 log \ud800line"}'
+    with patch("app.api.routes.incidents.incident_queue.enqueue"):
+        response = client.post("/api/v1/incidents", content=body, headers={"Content-Type": "application/json"})
+    assert response.status_code == 200
+    assert response.json()["engineer_report"] == "pasted log line"
 
 
 @pytest.mark.parametrize("origin, allowed", [("http://localhost:3001", True), ("https://evil.example", False)])
