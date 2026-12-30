@@ -72,6 +72,17 @@ def test_killed_worker_process_does_not_leave_the_incident_running(sessions, inc
     assert load(sessions, incident_id).status == "failed"
 
 
+def test_a_second_run_does_not_touch_a_finished_incident(sessions, incident_id):
+    graph = SimpleNamespace(invoke=lambda state: {"service": "checkout", "findings": []})
+    with patch.object(tasks, "build_graph", return_value=graph):
+        tasks.run_incident_investigation(incident_id)
+    with patch.object(tasks, "build_graph", side_effect=AssertionError("should not run again")):
+        tasks.run_incident_investigation(incident_id)
+    tasks.handle_killed_job(SimpleNamespace(args=(incident_id,), retries_left=0), 123, 9, None)
+    incident = load(sessions, incident_id)
+    assert (incident.status, incident.error) == ("done", None)
+
+
 def test_api_reports_an_unreachable_queue(client, sessions):
     with patch("app.api.routes.incidents.incident_queue.enqueue", side_effect=RedisConnectionError("refused")):
         response = client.post("/api/v1/incidents", json={"engineer_report": "checkout is slow"})

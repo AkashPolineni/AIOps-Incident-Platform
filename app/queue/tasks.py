@@ -26,7 +26,8 @@ def record_failure(incident_id: str, error: str, job: Job | None) -> None:
     db = SessionLocal()
     try:
         incident = db.query(Incident).filter(Incident.id == incident_id).first()
-        if incident is not None:
+        # A finished report stays, even if a second run fails or the process dies after saving it.
+        if incident is not None and incident.status != "done":
             incident.status = "queued" if will_retry else "failed"
             incident.error = error
             db.commit()
@@ -46,6 +47,10 @@ def run_incident_investigation(incident_id: str) -> None:
         incident = db.query(Incident).filter(Incident.id == incident_id).first()
         if incident is None:
             logger.error("Incident %s not found when job started", incident_id)
+            return
+        if incident.status == "done":
+            # RQ can deliver a job again if the worker died before it reported success.
+            logger.info("Incident %s is already done, skipping", incident_id)
             return
 
         incident.status = "running"
