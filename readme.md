@@ -69,7 +69,7 @@ Incident response needs explicit, auditable control flow more than free-form mul
 
 **A failed investigator is a data gap, not evidence.** If Loki or the Kubernetes API is unreachable, the root cause prompt only says that source is "not available". The raw error ("connection refused") describes our own tooling, so it goes into the report for humans and never into the prompt. An earlier version passed it to the model, which then blamed the service under investigation with high confidence.
 
-**Confidence is capped in code.** One failed investigator limits confidence to medium, two or more to low, whatever the model says. If all four fail, the model is not asked at all.
+**Confidence is capped in code.** One failed investigator limits confidence to medium, two or more to low, whatever the model says. If all four fail, the model is not asked for a root cause at all.
 
 **The root cause has a category from a fixed list** (`app/graph/root_cause.py`). Free text can't be scored; a category can, which is what the evaluation uses.
 
@@ -171,7 +171,7 @@ This repository does not contain a measurement of time saved, and the harness al
 
 **Most findings describe this platform, not the reported service.** See the table under "Why the API investigates itself". The confidence cap counts failed investigators, not findings that are out of scope, so a report on another service can still get more confidence than its evidence deserves.
 
-**Raw findings can still mislead the model.** Log lines and commit messages go into the prompt as they are, including any text in them that looks like an instruction.
+**Raw findings can still mislead the model.** Log lines, commit messages and the engineer's report go into the prompt as they are, including any text in them that looks like an instruction.
 
 **Restarted pods are judged by lifetime restart count**, so an old restart looks the same as one during the incident.
 
