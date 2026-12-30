@@ -1,0 +1,284 @@
+[
+  {
+    "id": "deploy-null-field",
+    "engineer_report": "checkout-service started returning 500s about ten minutes ago",
+    "expected_category": "bad_deployment",
+    "why": "The errors come from the code changed in a commit minutes earlier; pods and load are normal.",
+    "findings": {
+      "log": {
+        "summary": "3 error/warning log line(s) in the last 30 minutes.",
+        "raw_data": "10:12:04 ERROR checkout KeyError: 'discount_code' in apply_discount (pricing.py:88)\n10:12:09 ERROR checkout KeyError: 'discount_code' in apply_discount (pricing.py:88)\n10:12:31 ERROR checkout KeyError: 'discount_code' in apply_discount (pricing.py:88)"
+      },
+      "metrics": {
+        "summary": "5xx error rate: 0.420/sec.",
+        "raw_data": "{'error_rate_per_sec': 0.42, 'request_rate_per_sec': 6.1, 'avg_latency_seconds': 0.18}"
+      },
+      "git": {
+        "summary": "1 commit(s) in the last 30 minutes — worth checking as a possible cause.",
+        "raw_data": "a41c9e2 10:09 Sam: rewrite apply_discount in pricing.py"
+      },
+      "kubernetes": {
+        "summary": "2 matching pod(s), all Running with no restarts.",
+        "raw_data": "checkout-7d9f: phase=Running, restarts=0\ncheckout-8k2s: phase=Running, restarts=0"
+      }
+    }
+  },
+  {
+    "id": "deploy-slow-query",
+    "engineer_report": "search-api got really slow after lunch, no errors that I can see",
+    "expected_category": "bad_deployment",
+    "why": "Latency rose right after a commit that changed the query named in the slow-query warnings.",
+    "findings": {
+      "log": {
+        "summary": "2 error/warning log line(s) in the last 30 minutes.",
+        "raw_data": "13:22:10 WARNING search slow query 4210ms: SELECT * FROM products WHERE lower(title) LIKE '%shoe%'\n13:22:41 WARNING search slow query 3987ms: SELECT * FROM products WHERE lower(title) LIKE '%lamp%'"
+      },
+      "metrics": {
+        "summary": "Elevated latency: 4.05s avg.",
+        "raw_data": "{'error_rate_per_sec': 0.0, 'request_rate_per_sec': 9.8, 'avg_latency_seconds': 4.05}"
+      },
+      "git": {
+        "summary": "1 commit(s) in the last 30 minutes — worth checking as a possible cause.",
+        "raw_data": "77be013 13:18 Lee: match product titles with lower(title) LIKE instead of the search index"
+      },
+      "kubernetes": {
+        "summary": "1 matching pod(s), all Running with no restarts.",
+        "raw_data": "search-api-5c4d: phase=Running, restarts=0"
+      }
+    }
+  },
+  {
+    "id": "oom-kills",
+    "engineer_report": "image-resizer keeps dropping requests",
+    "expected_category": "resource_exhaustion",
+    "why": "Memory climbs to the limit and pods restart, with no change deployed.",
+    "findings": {
+      "log": {
+        "summary": "3 error/warning log line(s) in the last 30 minutes.",
+        "raw_data": "08:01:12 WARNING image-resizer heap at 94% of 512Mi\n08:03:47 WARNING image-resizer heap at 98% of 512Mi\n08:03:52 ERROR image-resizer killed: out of memory"
+      },
+      "metrics": {
+        "summary": "5xx error rate: 0.110/sec.",
+        "raw_data": "{'error_rate_per_sec': 0.11, 'request_rate_per_sec': 3.0, 'avg_latency_seconds': 0.61}"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "summary": "2 matching pod(s); 2 show non-Running phase or restarts.",
+        "raw_data": "image-resizer-66f: phase=Running, restarts=7\nimage-resizer-91c: phase=CrashLoopBackOff, restarts=9"
+      }
+    }
+  },
+  {
+    "id": "disk-full",
+    "engineer_report": "orders-db writer is failing on every insert",
+    "expected_category": "resource_exhaustion",
+    "why": "The volume is full; nothing was deployed and traffic is normal.",
+    "findings": {
+      "log": {
+        "summary": "3 error/warning log line(s) in the last 30 minutes.",
+        "raw_data": "22:40:03 WARNING orders volume /var/lib/data 99% used\n22:41:15 ERROR orders could not extend file: No space left on device\n22:41:16 ERROR orders could not extend file: No space left on device"
+      },
+      "metrics": {
+        "summary": "5xx error rate: 1.900/sec.",
+        "raw_data": "{'error_rate_per_sec': 1.9, 'request_rate_per_sec': 2.0, 'avg_latency_seconds': 0.09}"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "summary": "1 matching pod(s), all Running with no restarts.",
+        "raw_data": "orders-0: phase=Running, restarts=0"
+      }
+    }
+  },
+  {
+    "id": "payment-provider-down",
+    "engineer_report": "customers can't pay, payments-service is erroring",
+    "expected_category": "dependency_failure",
+    "why": "Our service is healthy; the external provider returns 503.",
+    "findings": {
+      "log": {
+        "summary": "3 error/warning log line(s) in the last 30 minutes.",
+        "raw_data": "15:30:01 ERROR payments POST https://api.cardprovider.example/charge returned 503\n15:30:04 ERROR payments POST https://api.cardprovider.example/charge returned 503\n15:30:09 WARNING payments circuit breaker open for cardprovider"
+      },
+      "metrics": {
+        "summary": "5xx error rate: 0.750/sec.",
+        "raw_data": "{'error_rate_per_sec': 0.75, 'request_rate_per_sec': 5.2, 'avg_latency_seconds': 0.33}"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "summary": "2 matching pod(s), all Running with no restarts.",
+        "raw_data": "payments-3df: phase=Running, restarts=0\npayments-9aa: phase=Running, restarts=0"
+      }
+    }
+  },
+  {
+    "id": "dns-upstream-k8s-tool-down",
+    "engineer_report": "notification-service isn't sending emails",
+    "expected_category": "dependency_failure",
+    "why": "The mail host does not resolve. The Kubernetes tool also failed, which is our tooling and not a symptom.",
+    "findings": {
+      "log": {
+        "summary": "2 error/warning log line(s) in the last 30 minutes.",
+        "raw_data": "09:14:20 ERROR notification SMTP send failed: could not resolve host smtp.mailer.example\n09:14:50 ERROR notification SMTP send failed: could not resolve host smtp.mailer.example"
+      },
+      "metrics": {
+        "summary": "No error rate or latency anomalies in the last 30 minutes.",
+        "raw_data": "{'error_rate_per_sec': 0.0, 'request_rate_per_sec': 1.4, 'avg_latency_seconds': 0.21}"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "error": "Kubernetes API unreachable: HTTPSConnectionPool(host='127.0.0.1', port=6443): Max retries exceeded (Caused by NewConnectionError: Connection refused)"
+      }
+    }
+  },
+  {
+    "id": "wrong-env-var",
+    "engineer_report": "billing-worker crashes as soon as it starts",
+    "expected_category": "configuration_error",
+    "why": "A required setting is empty; no code was changed and nothing else is failing.",
+    "findings": {
+      "log": {
+        "summary": "2 error/warning log line(s) in the last 30 minutes.",
+        "raw_data": "11:02:01 CRITICAL billing-worker refusing to start: required setting STRIPE_WEBHOOK_SECRET is empty\n11:02:33 CRITICAL billing-worker refusing to start: required setting STRIPE_WEBHOOK_SECRET is empty"
+      },
+      "metrics": {
+        "summary": "No request metrics recorded in the last 30 minutes, so health cannot be judged.",
+        "raw_data": "{'error_rate_per_sec': None, 'request_rate_per_sec': None, 'avg_latency_seconds': None}"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "summary": "1 matching pod(s); 1 show non-Running phase or restarts.",
+        "raw_data": "billing-worker-1f: phase=CrashLoopBackOff, restarts=6"
+      }
+    }
+  },
+  {
+    "id": "expired-tls-cert",
+    "engineer_report": "mobile app can't reach the gateway, login is broken for everyone",
+    "expected_category": "configuration_error",
+    "why": "The certificate expired; no deploy, load or resource problem.",
+    "findings": {
+      "log": {
+        "summary": "2 error/warning log line(s) in the last 30 minutes.",
+        "raw_data": "00:00:14 ERROR gateway TLS handshake failed: certificate has expired (notAfter=00:00:00)\n00:00:15 ERROR gateway TLS handshake failed: certificate has expired (notAfter=00:00:00)"
+      },
+      "metrics": {
+        "summary": "No error rate or latency anomalies in the last 30 minutes.",
+        "raw_data": "{'error_rate_per_sec': 0.0, 'request_rate_per_sec': 0.1, 'avg_latency_seconds': 0.02}"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "summary": "1 matching pod(s), all Running with no restarts.",
+        "raw_data": "gateway-c1: phase=Running, restarts=0"
+      }
+    }
+  },
+  {
+    "id": "marketing-campaign-spike",
+    "engineer_report": "the storefront is crawling since the newsletter went out",
+    "expected_category": "traffic_spike",
+    "why": "Request rate is many times the baseline named in the log, with no deploy or restarts.",
+    "findings": {
+      "log": {
+        "summary": "2 error/warning log line(s) in the last 30 minutes.",
+        "raw_data": "18:00:40 WARNING storefront request queue length 850, workers all busy\n18:01:10 WARNING storefront 1240 req/s, usual level for this hour is 90 req/s"
+      },
+      "metrics": {
+        "summary": "Elevated latency: 3.40s avg.",
+        "raw_data": "{'error_rate_per_sec': 0.0, 'request_rate_per_sec': 1240.0, 'avg_latency_seconds': 3.4}"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "summary": "2 matching pod(s), all Running with no restarts.",
+        "raw_data": "storefront-a: phase=Running, restarts=0\nstorefront-b: phase=Running, restarts=0"
+      }
+    }
+  },
+  {
+    "id": "scraper-spike-loki-down",
+    "engineer_report": "catalog-api latency alert just fired. It normally sees about 40 requests per second",
+    "expected_category": "traffic_spike",
+    "why": "The request rate is far above the normal level given in the report. Loki failed, so confidence should be limited.",
+    "findings": {
+      "log": {
+        "error": "Could not query Loki: HTTPConnectionPool(host='loki', port=3100): Read timed out. (read timeout=15)"
+      },
+      "metrics": {
+        "summary": "Elevated latency: 2.80s avg.",
+        "raw_data": "{'error_rate_per_sec': 0.0, 'request_rate_per_sec': 960.0, 'avg_latency_seconds': 2.8}"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "summary": "1 matching pod(s), all Running with no restarts.",
+        "raw_data": "catalog-api-x: phase=Running, restarts=0"
+      }
+    }
+  },
+  {
+    "id": "all-clear-k8s-tool-down",
+    "engineer_report": "I think profile-service might be having issues?",
+    "expected_category": "insufficient_evidence",
+    "why": "Nothing is wrong in what we can see. The only bad news is our own Kubernetes tool. This is the README's 'connection refused' case.",
+    "findings": {
+      "log": {
+        "summary": "No error/warning log lines in the last 30 minutes.",
+        "raw_data": ""
+      },
+      "metrics": {
+        "summary": "No error rate or latency anomalies in the last 30 minutes.",
+        "raw_data": "{'error_rate_per_sec': 0.0, 'request_rate_per_sec': 4.4, 'avg_latency_seconds': 0.12}"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "error": "Kubernetes API unreachable: HTTPSConnectionPool(host='127.0.0.1', port=6443): Max retries exceeded (Caused by NewConnectionError: Connection refused)"
+      }
+    }
+  },
+  {
+    "id": "most-tools-down",
+    "engineer_report": "inventory-service looks broken",
+    "expected_category": "insufficient_evidence",
+    "why": "Three of four tools failed and git shows nothing, so no cause can be supported.",
+    "findings": {
+      "log": {
+        "error": "Could not query Loki: HTTPConnectionPool(host='loki', port=3100): Read timed out. (read timeout=15)"
+      },
+      "metrics": {
+        "error": "Could not query Prometheus: HTTPConnectionPool(host='prometheus', port=9090): Connection refused"
+      },
+      "git": {
+        "summary": "No commits in the last 30 minutes in the configured repository.",
+        "raw_data": ""
+      },
+      "kubernetes": {
+        "error": "Kubernetes API unreachable: HTTPSConnectionPool(host='127.0.0.1', port=6443): Max retries exceeded (Caused by NewConnectionError: Connection refused)"
+      }
+    }
+  }
+]

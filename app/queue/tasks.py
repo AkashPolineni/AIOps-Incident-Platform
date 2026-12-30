@@ -3,7 +3,7 @@ The actual work a queued job does: run the LangGraph investigation and
 write the result back to the incident's row in Postgres. This runs in the
 RQ worker process (see worker.py), not in the FastAPI request/response
 cycle — that's the whole point of the queue: POST /incidents returns
-immediately with a queued incident_id, and the multi-minute investigation
+immediately with a queued incident_id, and the slow part
 (LLM calls, Loki/Prometheus/git/k8s queries) happens in the background.
 """
 from __future__ import annotations
