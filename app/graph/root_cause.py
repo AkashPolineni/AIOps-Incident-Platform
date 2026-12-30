@@ -1,3 +1,8 @@
+"""
+Root Cause Analyzer — synthesizes all 4 findings, explicitly distinguishing
+"investigated, found nothing" from "could not run" (an unreachable Loki or
+Kubernetes API is itself a signal, not evidence everything's fine there).
+"""
 from __future__ import annotations
 
 import json

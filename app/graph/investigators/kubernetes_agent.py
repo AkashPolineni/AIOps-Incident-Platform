@@ -1,3 +1,4 @@
+"""Kubernetes Investigator — real pod status via kubeconfig, degrades gracefully with no cluster."""
 from __future__ import annotations
 
 from app.config import settings

@@ -19,6 +19,9 @@ def create_incident(req: IncidentCreateRequest, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(incident)
 
+    # Enqueue the actual investigation to run in the RQ worker process —
+    # this request returns immediately rather than blocking for however
+    # long the LLM calls and tool queries take.
     incident_queue.enqueue(run_incident_investigation, incident.id, job_timeout=600)
 
     return incident

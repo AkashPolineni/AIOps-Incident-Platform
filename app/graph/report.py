@@ -1,3 +1,4 @@
+"""Incident Report — deterministic markdown templating, not another LLM call (see README)."""
 from __future__ import annotations
 
 from datetime import datetime

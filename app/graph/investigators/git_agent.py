@@ -1,3 +1,4 @@
+"""Git/Deployment Investigator — real `git log` against the configured repo."""
 from __future__ import annotations
 
 import subprocess

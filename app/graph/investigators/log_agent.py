@@ -1,3 +1,9 @@
+"""
+Log Investigator — queries real Loki via its HTTP API (LogQL), instead of
+local files as in the CLI-only prototype. Labels here must match what
+logging_setup.py actually pushes: `application="aiops-api"` plus
+`severity` (error/warning/etc, lowercased levelname).
+"""
 from __future__ import annotations
 
 import time
@@ -14,6 +20,8 @@ def query_loki_errors(window_minutes: int, limit: int = 50) -> list[str]:
     now_ns = int(time.time() * 1e9)
     start_ns = now_ns - int(window_minutes * 60 * 1e9)
 
+    # severity=~ matches error OR warning OR critical, lowercased per
+    # python-logging-loki's convention (see logging_setup.py).
     logql = f'{{application="{APPLICATION_LABEL}", severity=~"error|warning|critical"}}'
 
     resp = requests.get(

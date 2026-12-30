@@ -1,3 +1,7 @@
+"""
+Orchestrator: turns free text into structured parameters, then dispatches
+all four investigators in parallel via LangGraph's Send primitive.
+"""
 from __future__ import annotations
 
 import json

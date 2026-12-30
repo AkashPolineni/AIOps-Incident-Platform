@@ -1,3 +1,4 @@
+"""Recommendation Agent — read-only suggestions, no execution. See README's Future Scope section."""
 from __future__ import annotations
 
 from langchain_ollama import ChatOllama

@@ -1,3 +1,7 @@
+"""
+Wires every node: orchestrator -> parallel fan-out to 4 investigators ->
+root_cause (fan-in) -> recommendation -> report -> END.
+"""
 from __future__ import annotations
 
 from langgraph.graph import END, START, StateGraph

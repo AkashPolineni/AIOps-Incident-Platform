@@ -1,3 +1,11 @@
+"""
+Metrics Investigator — queries real Prometheus for this API's own request
+rate, error rate, and latency, exposed automatically by
+prometheus-fastapi-instrumentator (see app/main.py). Metric names here
+(http_requests_total, http_request_duration_seconds) are that library's
+defaults — if you point this at a different service's Prometheus, adjust
+the PromQL to match its actual metric names.
+"""
 from __future__ import annotations
 
 import requests
@@ -5,8 +13,8 @@ import requests
 from app.config import settings
 from app.graph.state import IncidentState
 
-ERROR_RATE_THRESHOLD = 0.0
-LATENCY_THRESHOLD_SECONDS = 1.0
+ERROR_RATE_THRESHOLD = 0.0  # any sustained 5xx rate is worth flagging
+LATENCY_THRESHOLD_SECONDS = 1.0  # average request latency above this is slow
 
 
 def _instant_query(promql: str) -> float | None:
@@ -17,6 +25,7 @@ def _instant_query(promql: str) -> float | None:
     result = resp.json().get("data", {}).get("result", [])
     if not result:
         return None
+    # instant vector: [{"metric": {...}, "value": [timestamp, "value_as_string"]}]
     return float(result[0]["value"][1])
 
 
