@@ -27,7 +27,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql://aiops:aiops@postgres:5432/aiops
+      - DATABASE_URL=postgresql+psycopg2://aiops:aiops@postgres:5432/aiops
       - REDIS_URL=redis://redis:6379/0
       - PROMETHEUS_URL=http://prometheus:9090
       - LOKI_URL=http://loki:3100
@@ -47,7 +47,7 @@ services:
     build: .
     command: ["python", "worker.py"]
     environment:
-      - DATABASE_URL=postgresql://aiops:aiops@postgres:5432/aiops
+      - DATABASE_URL=postgresql+psycopg2://aiops:aiops@postgres:5432/aiops
       - REDIS_URL=redis://redis:6379/0
       - PROMETHEUS_URL=http://prometheus:9090
       - LOKI_URL=http://loki:3100

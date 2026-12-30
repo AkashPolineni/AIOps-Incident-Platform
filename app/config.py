@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # ---- Postgres (incident persistence) --------------------------------
-    database_url: str = "postgresql://aiops:aiops@postgres:5432/aiops"
+    database_url: str = "postgresql+psycopg2://aiops:aiops@postgres:5432/aiops"
 
     # ---- Redis (job queue) -------------------------------------------------
     redis_url: str = "redis://redis:6379/0"
