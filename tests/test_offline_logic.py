@@ -6,21 +6,17 @@ itself builds and registers routes correctly (importing app.main does not
 trigger any live connection — that only happens in the lifespan handler
 when the app actually starts serving).
 
-Run with: python -m pytest tests/test_offline_logic.py -v
+Run with: python -m pytest -v
 """
-import sys
-from pathlib import Path
 from unittest.mock import patch
 
 import requests
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.graph.investigators.git_agent import git_agent
 from app.graph.investigators.kubernetes_agent import kubernetes_agent
 from app.graph.investigators.log_agent import log_agent
 from app.graph.investigators.metrics_agent import metrics_agent
-from app.graph.orchestrator import fan_out_to_investigators, INVESTIGATOR_NODES
+from app.graph.orchestrator import INVESTIGATOR_NODES, fan_out_to_investigators
 
 
 def test_log_agent_summarizes_loki_results():
