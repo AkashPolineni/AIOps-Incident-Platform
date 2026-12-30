@@ -9,12 +9,13 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from app.api.routes import health, incidents
 from app.config import settings
 from app.db.session import init_db
+from app.graph.investigators.scope import OWN_SERVICE
 from app.logging_setup import setup_logging
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    setup_logging()
+    setup_logging(OWN_SERVICE)
     init_db()
     yield
 

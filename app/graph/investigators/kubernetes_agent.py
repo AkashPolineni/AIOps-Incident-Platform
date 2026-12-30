@@ -18,7 +18,7 @@ def get_pod_statuses(namespace: str, service: str) -> list[str]:
 
     v1 = client.CoreV1Api()
     try:
-        pods = v1.list_namespaced_pod(namespace=namespace)
+        pods = v1.list_namespaced_pod(namespace=namespace, _request_timeout=15)
     except Exception as e:
         # Config loaded fine, but the actual API call failed — e.g. the
         # cluster's API server isn't reachable from this container. This
@@ -38,6 +38,18 @@ def get_pod_statuses(namespace: str, service: str) -> list[str]:
 
 def kubernetes_agent(state: IncidentState) -> dict:
     service = state["service"]
+    if service in ("", "unknown"):
+        # An empty name would match every pod and "unknown" would match none.
+        return {
+            "findings": [
+                {
+                    "agent": "kubernetes",
+                    "summary": "",
+                    "raw_data": "",
+                    "error": "No service name could be extracted from the report, so pods were not checked.",
+                }
+            ]
+        }
     try:
         pods = get_pod_statuses(settings.k8s_namespace, service)
     except RuntimeError as e:

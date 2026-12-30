@@ -53,7 +53,7 @@
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
       "targets": [
         {
-          "expr": "{application=\"aiops-api\"}"
+          "expr": "{application=~\"aiops-api|aiops-worker\"}"
         }
       ]
     }

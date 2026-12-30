@@ -14,7 +14,7 @@ from app.logging_setup import setup_logging
 from app.queue.connection import incident_queue, redis_conn
 
 if __name__ == "__main__":
-    setup_logging()
+    setup_logging("aiops-worker")
     init_db()
     worker = Worker([incident_queue], connection=redis_conn)
     worker.work()
