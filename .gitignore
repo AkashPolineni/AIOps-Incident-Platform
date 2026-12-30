@@ -1,4 +1,16 @@
-# .gitignore
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.env
+
+# Eval output is specific to a machine and model, so it is not committed
+evals/results/
+
+# Node
 node_modules
 .next
 .env.local

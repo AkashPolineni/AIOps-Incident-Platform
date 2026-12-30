@@ -1,3 +1,7 @@
+"""
+Wires every node: orchestrator -> parallel fan-out to 4 investigators ->
+root_cause (fan-in) -> recommendation -> report -> END.
+"""
 from __future__ import annotations
 
 from langgraph.graph import END, START, StateGraph
@@ -12,15 +16,22 @@ from app.graph.report import report_agent
 from app.graph.root_cause import root_cause_agent
 from app.graph.state import IncidentState
 
+INVESTIGATORS = {
+    "log_agent": log_agent,
+    "metrics_agent": metrics_agent,
+    "git_agent": git_agent,
+    "kubernetes_agent": kubernetes_agent,
+}
 
-def build_graph():
+
+def build_graph(investigators: dict | None = None):
+    """Pass `investigators` to replace the real tool queries, as evals/ does with fixtures."""
+    investigators = investigators or INVESTIGATORS
     graph = StateGraph(IncidentState)
 
     graph.add_node("orchestrator", extract_parameters)
-    graph.add_node("log_agent", log_agent)
-    graph.add_node("metrics_agent", metrics_agent)
-    graph.add_node("git_agent", git_agent)
-    graph.add_node("kubernetes_agent", kubernetes_agent)
+    for node_name in INVESTIGATOR_NODES:
+        graph.add_node(node_name, investigators[node_name])
     graph.add_node("root_cause", root_cause_agent)
     graph.add_node("recommendation", recommendation_agent)
     graph.add_node("report", report_agent)

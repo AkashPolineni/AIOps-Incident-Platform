@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # ---- Postgres (incident persistence) --------------------------------
-    database_url: str = "postgresql://aiops:aiops@postgres:5432/aiops"
+    database_url: str = "postgresql+psycopg2://aiops:aiops@postgres:5432/aiops"
 
     # ---- Redis (job queue) -------------------------------------------------
     redis_url: str = "redis://redis:6379/0"
@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://ollama:11434"
     ollama_model: str = "llama3.1"
     ollama_timeout_s: int = 120
+
+    # ---- CORS (comma-separated browser origins) ------------------------------------
+    # 3001 is the frontend container. The Next.js dev server defaults to 3000,
+    # which Grafana already uses, so run it on 3001 as well.
+    cors_origins: str = "http://localhost:3001"
 
     # ---- OpenTelemetry (stretch goal — console exporter by default) -----------------
     otel_enabled: bool = True

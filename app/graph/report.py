@@ -1,7 +1,9 @@
+"""Incident Report — deterministic markdown templating, not another LLM call (see README)."""
 from __future__ import annotations
 
 from datetime import datetime
 
+from app.graph.root_cause import split_findings
 from app.graph.state import IncidentState
 
 
@@ -14,6 +16,13 @@ def _format_finding(f: dict) -> str:
 def report_agent(state: IncidentState) -> dict:
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     findings_section = "\n\n".join(_format_finding(f) for f in state["findings"])
+
+    _, failed = split_findings(state["findings"])
+    cap_note = (
+        f"\n*Confidence is capped because these investigators could not run: {', '.join(failed)}.*\n"
+        if failed
+        else ""
+    )
 
     report = f"""# Incident Report
 
@@ -29,8 +38,9 @@ def report_agent(state: IncidentState) -> dict:
 
 ## Root Cause Hypothesis
 
+**Category: {state['category']}**
 **Confidence: {state['confidence']}**
-
+{cap_note}
 {state['root_cause']}
 
 ## Recommended Next Steps

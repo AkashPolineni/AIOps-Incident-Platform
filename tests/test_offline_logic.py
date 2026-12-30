@@ -6,21 +6,17 @@ itself builds and registers routes correctly (importing app.main does not
 trigger any live connection — that only happens in the lifespan handler
 when the app actually starts serving).
 
-Run with: python -m pytest tests/test_offline_logic.py -v
+Run with: python -m pytest -v
 """
-import sys
-from pathlib import Path
 from unittest.mock import patch
 
 import requests
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.graph.investigators.git_agent import git_agent
 from app.graph.investigators.kubernetes_agent import kubernetes_agent
 from app.graph.investigators.log_agent import log_agent
 from app.graph.investigators.metrics_agent import metrics_agent
-from app.graph.orchestrator import fan_out_to_investigators, INVESTIGATOR_NODES
+from app.graph.orchestrator import INVESTIGATOR_NODES, fan_out_to_investigators
 
 
 def test_log_agent_summarizes_loki_results():
@@ -28,7 +24,7 @@ def test_log_agent_summarizes_loki_results():
         "app.graph.investigators.log_agent.query_loki_errors",
         return_value=["2026-07-22T10:00:00Z ERROR payment gateway timeout"],
     ):
-        result = log_agent({"time_window_minutes": 30})
+        result = log_agent({"service": "aiops-api", "time_window_minutes": 30})
     finding = result["findings"][0]
     assert finding["error"] is None
     assert "1 error/warning" in finding["summary"]
@@ -39,7 +35,7 @@ def test_log_agent_handles_loki_unreachable():
         "app.graph.investigators.log_agent.query_loki_errors",
         side_effect=requests.exceptions.ConnectionError("refused"),
     ):
-        result = log_agent({"time_window_minutes": 30})
+        result = log_agent({"service": "aiops-api", "time_window_minutes": 30})
     finding = result["findings"][0]
     assert finding["error"] is not None
     assert finding["summary"] == ""
@@ -50,7 +46,7 @@ def test_metrics_agent_flags_error_rate():
         "app.graph.investigators.metrics_agent.get_service_metrics",
         return_value={"error_rate_per_sec": 0.5, "request_rate_per_sec": 10.0, "avg_latency_seconds": 0.2},
     ):
-        result = metrics_agent({"time_window_minutes": 30})
+        result = metrics_agent({"service": "aiops-api", "time_window_minutes": 30})
     finding = result["findings"][0]
     assert finding["error"] is None
     assert "error rate" in finding["summary"]
@@ -61,7 +57,7 @@ def test_metrics_agent_flags_high_latency():
         "app.graph.investigators.metrics_agent.get_service_metrics",
         return_value={"error_rate_per_sec": 0.0, "request_rate_per_sec": 10.0, "avg_latency_seconds": 2.5},
     ):
-        result = metrics_agent({"time_window_minutes": 30})
+        result = metrics_agent({"service": "aiops-api", "time_window_minutes": 30})
     finding = result["findings"][0]
     assert "latency" in finding["summary"].lower()
 
@@ -71,7 +67,7 @@ def test_metrics_agent_handles_prometheus_unreachable():
         "app.graph.investigators.metrics_agent.get_service_metrics",
         side_effect=requests.exceptions.ConnectionError("refused"),
     ):
-        result = metrics_agent({"time_window_minutes": 30})
+        result = metrics_agent({"service": "aiops-api", "time_window_minutes": 30})
     finding = result["findings"][0]
     assert finding["error"] is not None
 
@@ -81,7 +77,7 @@ def test_git_agent_parses_commits():
         "app.graph.investigators.git_agent.get_recent_commits",
         return_value=["abc1234 2026-07-22 10:00 Ada Example: fix retry logic"],
     ):
-        result = git_agent({"time_window_minutes": 30})
+        result = git_agent({"service": "aiops-api", "time_window_minutes": 30})
     finding = result["findings"][0]
     assert finding["error"] is None
     assert "1 commit" in finding["summary"]

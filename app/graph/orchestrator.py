@@ -1,12 +1,12 @@
+"""
+Orchestrator: turns free text into structured parameters, then dispatches
+all four investigators in parallel via LangGraph's Send primitive.
+"""
 from __future__ import annotations
 
-import json
-import re
-
-from langchain_ollama import ChatOllama
 from langgraph.types import Send
 
-from app.config import settings
+from app import llm
 from app.graph.state import IncidentState
 
 EXTRACTION_PROMPT = """You are triaging an incident report from an engineer. \
@@ -20,34 +20,27 @@ Respond with ONLY valid JSON, no markdown fences, no commentary:
 "severity": "<low|medium|high>"}}
 """
 
-
-def _extract_json(raw: str) -> dict:
-    cleaned = raw.strip()
-    cleaned = re.sub(r"^```(json)?", "", cleaned).strip()
-    cleaned = re.sub(r"```$", "", cleaned).strip()
-    if not cleaned.startswith("{"):
-        match = re.search(r"\{.*\}", cleaned, re.DOTALL)
-        if match:
-            cleaned = match.group(0)
-    return json.loads(cleaned)
+MIN_WINDOW_MINUTES = 1
+MAX_WINDOW_MINUTES = 24 * 60
 
 
 def extract_parameters(state: IncidentState) -> dict:
-    llm = ChatOllama(
-        model=settings.ollama_model,
-        base_url=settings.ollama_base_url,
-        temperature=0.0,
-        format="json",
-    )
-    response = llm.invoke(EXTRACTION_PROMPT.format(report=state["engineer_report"]))
+    prompt = EXTRACTION_PROMPT.format(report=state["engineer_report"])
+    response = llm.get_llm(temperature=0.0, json_mode=True).invoke(prompt)
 
     try:
-        parsed = _extract_json(response.content)
-        service = str(parsed.get("service", "unknown")).strip().lower().replace(" ", "-")
+        parsed = llm.parse_json_object(response.content)
+    except ValueError:
+        parsed = {}
+
+    service = str(parsed.get("service") or "unknown").strip().lower().replace(" ", "-")
+    severity = str(parsed.get("severity", "medium")).strip().lower()
+    try:
         time_window = int(parsed.get("time_window_minutes", 30))
-        severity = str(parsed.get("severity", "medium")).strip().lower()
-    except (json.JSONDecodeError, KeyError, TypeError, ValueError):
-        service, time_window, severity = "unknown", 30, "medium"
+    except (TypeError, ValueError, OverflowError):
+        time_window = 30
+    # The model can return 0, a negative or a huge number, which Loki and Prometheus reject.
+    time_window = max(MIN_WINDOW_MINUTES, min(time_window, MAX_WINDOW_MINUTES))
 
     return {
         "service": service,

@@ -7,6 +7,10 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends git \
     && rm -rf /var/lib/apt/lists/*
 
+# The repo is bind-mounted and owned by the host user; without this git refuses
+# to read it ("dubious ownership") and the Git Investigator always fails.
+RUN git config --system --add safe.directory /app
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
