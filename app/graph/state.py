@@ -30,6 +30,7 @@ class IncidentState(TypedDict):
     findings: Annotated[list[InvestigatorFinding], operator.add]
 
     root_cause: str
+    category: str  # one of ROOT_CAUSE_CATEGORIES in root_cause.py
     confidence: str
     recommendations: str
     report: str
