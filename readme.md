@@ -146,7 +146,7 @@ docker compose exec worker python -m evals.run_evals --repeat 3
 OLLAMA_BASE_URL=http://localhost:11434 python -m evals.run_evals --model llama3.1 --repeat 3
 ```
 
-It reports root-cause accuracy, how often the answer was wrong with high confidence, and wall-clock time per investigation. Results are saved in `evals/results/` (not committed). **No results have been published yet.**
+It reports root-cause accuracy, how often the answer was wrong with high confidence, and wall-clock time per investigation. A reply without valid JSON or a listed category counts as wrong. Results are saved in `evals/results/` (not committed). **No results have been published yet.**
 
 What the numbers would and would not show:
 

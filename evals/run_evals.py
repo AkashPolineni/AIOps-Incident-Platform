@@ -47,7 +47,9 @@ def run_scenario(scenario: dict) -> dict:
     started = time.perf_counter()
     try:
         state = graph.invoke({"engineer_report": scenario["engineer_report"], "findings": []})
-        predicted, confidence, error = state["category"], state["confidence"], None
+        # The graph falls back to "insufficient_evidence", which must not score as a correct answer.
+        predicted = "unusable_reply" if state.get("unusable_reply") else state["category"]
+        confidence, error = state["confidence"], None
     except Exception as e:  # one failed run must not lose the others
         predicted, confidence, error = None, None, str(e)
     return {

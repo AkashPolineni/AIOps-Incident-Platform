@@ -31,6 +31,7 @@ class IncidentState(TypedDict):
 
     root_cause: str
     category: str  # one of ROOT_CAUSE_CATEGORIES in root_cause.py
+    unusable_reply: bool  # the model gave no valid JSON or no listed category
     confidence: str
     recommendations: str
     report: str

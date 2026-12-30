@@ -99,6 +99,7 @@ def root_cause_agent(state: IncidentState) -> dict:
             "root_cause": "Root cause analysis failed to produce a parseable hypothesis. "
             "Raw model output: " + response.content[:300],
             "category": "insufficient_evidence",
+            "unusable_reply": True,
             "confidence": "low",
         }
 
@@ -111,5 +112,6 @@ def root_cause_agent(state: IncidentState) -> dict:
     return {
         "root_cause": str(root_cause),
         "category": category if category in ROOT_CAUSE_CATEGORIES else "insufficient_evidence",
+        "unusable_reply": category not in ROOT_CAUSE_CATEGORIES,
         "confidence": cap_confidence(confidence, len(failed)),
     }

@@ -1,4 +1,5 @@
 """Tests the evaluation harness itself, with the fake LLM. Says nothing about model quality."""
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -55,6 +56,15 @@ def test_fixtures_go_through_the_real_graph():
     assert outcome["error"] is None
     # The fake model always claims "high"; the code must cap it because one tool failed.
     assert outcome["confidence"] == "medium"
+
+
+@pytest.mark.parametrize("reply", ["I am sorry", '{"category": "cosmic_rays", "confidence": "high"}'])
+def test_an_unusable_reply_is_never_scored_as_correct(reply):
+    fake = SimpleNamespace(invoke=lambda prompt: SimpleNamespace(content=reply))
+    with patch("app.llm.get_llm", return_value=fake):
+        results = [run_evals.run_scenario(s) for s in run_evals.load_scenarios()]
+    assert run_evals.summarize(results)["correct"] == 0
+    assert {r["predicted"] for r in results} == {"unusable_reply"}
 
 
 def test_a_crashed_run_is_recorded():
