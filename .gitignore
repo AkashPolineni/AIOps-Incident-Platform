@@ -6,11 +6,7 @@ venv/
 .pytest_cache/
 .ruff_cache/
 .env
+.env.local
 
 # Eval output is specific to a machine and model, so it is not committed
 evals/results/
-
-# Node
-node_modules
-.next
-.env.local

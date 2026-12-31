@@ -106,22 +106,6 @@ services:
       - ollama_models:/root/.ollama
     restart: unless-stopped
 
-  # The frontend source is not in this repository yet (frontend/ is a git
-  # link with no .gitmodules), so building it from a fresh clone fails. The
-  # profile keeps it out of `docker compose up`; once the code is present, run
-  # `docker compose --profile frontend up -d --build`.
-  frontend:
-    profiles: ["frontend"]
-    build:
-      context: ./frontend
-      args:
-        NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
-    ports:
-      - "127.0.0.1:3001:3000"   # 3000 is taken by Grafana, frontend lives on 3001
-    depends_on:
-      - api
-    restart: unless-stopped
-
 volumes:
   postgres_data:
   ollama_models:

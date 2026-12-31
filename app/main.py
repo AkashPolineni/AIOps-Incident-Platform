@@ -30,9 +30,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# The Next.js frontend runs on a different origin (localhost:3001) than
-# this API (localhost:8000) — without CORS, the browser blocks every fetch
-# call from the frontend before it even reaches this server.
+# Browsers only let pages from these origins read this API's responses.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],

@@ -10,7 +10,7 @@ import requests
 
 from app.graph.investigators.git_agent import get_recent_commits, git_agent
 from app.graph.investigators.kubernetes_agent import kubernetes_agent
-from app.graph.investigators.log_agent import log_agent
+from app.graph.investigators.log_agent import MAX_LINES, log_agent
 from app.graph.investigators.metrics_agent import metrics_agent
 from app.graph.orchestrator import extract_parameters
 from app.logging_setup import setup_logging
@@ -58,6 +58,17 @@ def test_findings_say_when_they_do_not_cover_the_reported_service():
     for finding in findings:
         assert "not filtered by 'checkout'" in finding["summary"]
     assert "Scope" not in own["summary"]
+
+
+@pytest.mark.parametrize("count, expected", [(MAX_LINES - 1, "49 error"), (MAX_LINES, "At least 50 error")])
+def test_log_count_is_not_exact_when_the_query_limit_is_reached(count, expected):
+    # Two streams, because the limit applies to the whole reply.
+    values = [["0", "ERROR x"]] * count
+    streams = [{"values": values[:10]}, {"values": values[10:]}]
+    with patch("requests.get", return_value=http_reply({"data": {"result": streams}})) as get:
+        summary = log_agent(OWN)["findings"][0]["summary"]
+    assert get.call_args.kwargs["params"]["limit"] == MAX_LINES
+    assert summary.startswith(expected)
 
 
 @pytest.mark.parametrize("value", [None, "NaN"])

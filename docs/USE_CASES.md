@@ -6,12 +6,12 @@ Three worked incidents you can run on your own machine, with no Docker, database
 
 | Part | In these examples |
 |---|---|
-| LangGraph graph, four investigators, root cause prompt, confidence cap, report | The project's code |
-| Replies from Loki, Prometheus, git and Kubernetes | **Stub:** invented data in `examples/synthetic_tools/` |
+| LangGraph graph, the investigators' summaries and error handling, root cause prompt, confidence cap, report | The project's code |
+| Replies from Loki, Prometheus, git and Kubernetes | **Stub:** invented data in `examples/synthetic_tools/`. The code that runs `git log` and calls the Kubernetes API is skipped |
 | The LLM | **Stub:** replies scripted in advance, in the same files |
 | FastAPI, the RQ worker, Redis, PostgreSQL | Not used: the script calls the graph directly |
 
-The root cause and next steps below were **not** produced by a model. These examples show what the code does with a given set of findings and a given model reply. They say nothing about how good a model's answers are.
+The root cause and next steps below were **not** produced by a model, and neither were the service, time window and severity read from each report. These examples show what the code does with a given set of findings and a given model reply. They say nothing about how good a model's answers are.
 
 ## Setup
 
@@ -234,7 +234,7 @@ A recent deployment broke page loading.
 - The stub model is deliberately overconfident: it blames a deployment with `high` confidence, although the only commit is a README update. Two investigators could not run, so the code lowers this to `low`.
 - The cap changes the confidence only. The category and the wrong explanation stay in the report, so a person still has to read the findings.
 - The cap counts investigators that failed. It does not judge the evidence from the ones that ran.
-- With no service name, the log, metrics and git findings describe this platform, and each one says so. The Kubernetes check is skipped.
+- With no service name, the metrics and git findings describe this platform only, and each one says so. The Kubernetes check is skipped.
 
 ## Using a real model (not tested)
 

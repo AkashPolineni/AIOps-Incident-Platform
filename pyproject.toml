@@ -5,7 +5,6 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-extend-exclude = ["frontend"]
 
 [tool.ruff.lint]
 # Listed explicitly so a new ruff release can't change what CI enforces.

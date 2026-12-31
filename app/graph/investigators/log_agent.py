@@ -16,8 +16,10 @@ from app.config import settings
 from app.graph.investigators.scope import OWN_SERVICE, scope_note
 from app.graph.state import IncidentState
 
+MAX_LINES = 50  # Loki returns at most this many, so a full reply means there may be more
 
-def query_loki_errors(window_minutes: int, limit: int = 50) -> list[str]:
+
+def query_loki_errors(window_minutes: int, limit: int = MAX_LINES) -> list[str]:
     now_ns = int(time.time() * 1e9)
     start_ns = now_ns - int(window_minutes * 60 * 1e9)
 
@@ -51,10 +53,11 @@ def log_agent(state: IncidentState) -> dict:
             ]
         }
 
+    count = f"At least {len(lines)}" if len(lines) >= MAX_LINES else str(len(lines))
     summary = (
         f"No error/warning log lines in the last {window} minutes."
         if not lines
-        else f"{len(lines)} error/warning log line(s) in the last {window} minutes."
+        else f"{count} error/warning log line(s) in the last {window} minutes."
     )
     summary += scope_note(state["service"], f"logs from {OWN_SERVICE}")
 

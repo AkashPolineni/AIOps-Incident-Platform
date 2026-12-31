@@ -106,6 +106,6 @@ def test_api_drops_characters_postgres_cannot_store(client):
 
 
 @pytest.mark.parametrize("origin, allowed", [("http://localhost:3001", True), ("https://evil.example", False)])
-def test_cors_only_allows_the_frontend(client, origin, allowed):
+def test_cors_only_allows_configured_origins(client, origin, allowed):
     response = client.get("/api/v1/health", headers={"Origin": origin})
     assert ("access-control-allow-origin" in response.headers) is allowed

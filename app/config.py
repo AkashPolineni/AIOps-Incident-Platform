@@ -33,8 +33,7 @@ class Settings(BaseSettings):
     ollama_timeout_s: int = 120
 
     # ---- CORS (comma-separated browser origins) ------------------------------------
-    # 3001 is the frontend container. The Next.js dev server defaults to 3000,
-    # which Grafana already uses, so run it on 3001 as well.
+    # For a browser client on another origin. This repository does not contain one.
     cors_origins: str = "http://localhost:3001"
 
     # ---- OpenTelemetry (stretch goal — console exporter by default) -----------------
