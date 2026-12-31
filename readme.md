@@ -2,14 +2,16 @@
 
 Multi-agent incident investigation. An engineer describes what's wrong in plain language; a FastAPI endpoint queues the investigation to a background worker; a LangGraph orchestrator dispatches four specialized agents in parallel against real logs (Loki), real metrics (Prometheus), real deployment history (git), and real infrastructure state (Kubernetes); the result is persisted to PostgreSQL and served by the API.
 
-> **The Next.js frontend is not in this repository yet.** `frontend/` is a git link to a commit that was never published here, so GitHub shows an empty folder. The backend runs without it.
+**There is no frontend.** You use it through the HTTP API (interactive docs at `/docs`).
+
+**[Worked use cases](docs/USE_CASES.md):** three synthetic incidents you can run without Docker or a model, with stubs in place of the LLM and the monitoring tools.
 
 Diagnostic and read-only by design. See Future Scope for what a remediation-execution phase would require.
 
 ## Architecture
 
 ```
-Next.js frontend (localhost:3001, source not in this repo yet)
+HTTP client (curl or the /docs page)
         │
         ▼
 FastAPI (localhost:8000) ──▶ PostgreSQL (incident records)
@@ -79,7 +81,7 @@ Incident response needs explicit, auditable control flow more than free-form mul
 
 ## Running it
 
-Requires Docker Desktop. This starts the backend only; the `frontend` service is behind a compose profile until its source is in the repository.
+Requires Docker Desktop.
 
 ```bash
 git clone <your-repo-url>
@@ -111,19 +113,6 @@ There is no authentication. Compose therefore publishes every port on `127.0.0.1
 ### Kubernetes Investigator
 
 Works against any cluster your kubeconfig points at. **Known limitation:** a `kind`/`minikube` cluster's API server binds to your host machine's `localhost`, which is not the same network namespace as the `worker` container — so even with a kubeconfig mounted in, the investigator will report the cluster as unreachable unless the kubeconfig is rewritten to use `host.docker.internal` instead of `127.0.0.1`. With no reachable cluster, the investigator degrades gracefully and reports that explicitly rather than crashing.
-
-## Frontend
-
-Built with Next.js 16 (App Router) + TypeScript + Tailwind v4, but **the source is not in this repository yet** (see the top). Once it is, these commands apply:
-
-```bash
-docker compose --profile frontend up -d --build
-
-# or, for development. Port 3000 is taken by Grafana.
-cd frontend
-npm install
-npm run dev -- -p 3001
-```
 
 ## Testing
 

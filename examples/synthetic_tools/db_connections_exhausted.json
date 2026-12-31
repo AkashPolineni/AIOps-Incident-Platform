@@ -1,0 +1,20 @@
+{
+  "note": "SYNTHETIC. Invented tool replies and invented model replies. Not from a real incident.",
+  "loki_lines": [
+    "ERROR QueuePool limit of size 5 overflow 10 reached, connection timed out",
+    "ERROR could not open a database session for GET /api/v1/incidents",
+    "ERROR FATAL: sorry, too many clients already"
+  ],
+  "prometheus": {"error_rate": 0.4, "request_rate": 3.1, "avg_latency": 8.5},
+  "git_commits": [],
+  "kubernetes": {"pods": ["aiops-api-7c9d-x1: phase=Running, restarts=0"]},
+  "scripted_model": {
+    "extraction": {"service": "aiops-api", "time_window_minutes": 30, "severity": "high"},
+    "root_cause": {
+      "root_cause": "The API has run out of database connections: the logs show the connection pool limit and Postgres refusing new clients. That fits the 5xx errors and the high latency, with no recent commit and no pod restarts.",
+      "category": "resource_exhaustion",
+      "confidence": "high"
+    },
+    "recommendations": "1. Check pg_stat_activity to see who holds the connections.\n2. Look for sessions that are opened and never closed.\n3. Compare the pool size and max_connections with the number of API and worker processes."
+  }
+}

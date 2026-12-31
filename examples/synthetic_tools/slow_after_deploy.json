@@ -1,0 +1,20 @@
+{
+  "note": "SYNTHETIC. Invented tool replies and invented model replies. Not from a real incident.",
+  "loki_lines": [
+    "WARNING incidents list query took 3120 ms",
+    "WARNING incidents list query took 3388 ms",
+    "WARNING incidents list query took 3297 ms"
+  ],
+  "prometheus": {"error_rate": null, "request_rate": 2.4, "avg_latency": 3.2},
+  "git_commits": ["c0ffee1 2026-01-15 10:02 Example Dev: return every incident from the list endpoint, drop the limit"],
+  "kubernetes": {"error": "No reachable Kubernetes cluster configured: synthetic outage"},
+  "scripted_model": {
+    "extraction": {"service": "aiops-api", "time_window_minutes": 15, "severity": "low"},
+    "root_cause": {
+      "root_cause": "The list endpoint became slow right after a commit removed its limit, and the slow-query warnings name the same query. Loading every incident on each request would explain the latency without any 5xx errors.",
+      "category": "bad_deployment",
+      "confidence": "high"
+    },
+    "recommendations": "1. Review commit c0ffee1 and consider reverting it.\n2. Check how many rows the incidents table holds.\n3. Restore the limit or add pagination, then compare latency."
+  }
+}

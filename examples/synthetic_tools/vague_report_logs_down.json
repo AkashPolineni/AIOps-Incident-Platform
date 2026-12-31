@@ -1,0 +1,16 @@
+{
+  "note": "SYNTHETIC. Invented tool replies and invented model replies. Not from a real incident.",
+  "loki_error": "synthetic outage: connection refused",
+  "prometheus": {"error_rate": null, "request_rate": 0.8, "avg_latency": 0.05},
+  "git_commits": ["beef123 2026-01-15 09:40 Example Dev: update the README"],
+  "kubernetes": {"pods": []},
+  "scripted_model": {
+    "extraction": {"service": "unknown", "time_window_minutes": 30, "severity": "medium"},
+    "root_cause": {
+      "root_cause": "A recent deployment broke page loading.",
+      "category": "bad_deployment",
+      "confidence": "high"
+    },
+    "recommendations": "1. Ask the reporter which page and which service.\n2. Bring Loki back, then submit the report again.\n3. Do not roll anything back on this evidence alone."
+  }
+}
