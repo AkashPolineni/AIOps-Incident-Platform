@@ -182,4 +182,4 @@ OpenTelemetry tracing is wired in with a console exporter as a starting point; s
 
 ## License
 
-MIT
+[MIT](LICENSE)
